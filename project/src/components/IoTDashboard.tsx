@@ -29,14 +29,14 @@ interface SensorData {
 }
 
 const IoTDashboard: React.FC = () => {
-    const { data: lands, loading: landsLoading } = useLands();
+    const currentUserId = localStorage.getItem("currentUserId") || undefined;
+    const { data: rawLands, loading: landsLoading } = useLands(currentUserId);
+    const lands = (rawLands || []).filter((l: any) => l.userId === currentUserId);
     const [selectedLandId, setSelectedLandId] = useState<string>('');
     const [data, setData] = useState<SensorData[]>([]);
     const [currentReadings, setCurrentReadings] = useState<SensorData | null>(null);
     const [isLive, setIsLive] = useState(true);
 
-    const [location, setLocation] = useState<{ lat: number; lng: number } | null>(null);
-    const [locationError, setLocationError] = useState<string | null>(null);
     const [simulationMode] = useState<'auto' | 'manual'>('auto');
     const [manualValues, setManualValues] = useState({
         temperature: 28,
@@ -62,22 +62,6 @@ const IoTDashboard: React.FC = () => {
 
     const selectedLand = lands?.find(l => l.id === selectedLandId);
 
-    // Get Live Location
-    useEffect(() => {
-        if (navigator.geolocation) {
-            navigator.geolocation.getCurrentPosition(
-                (position) => {
-                    setLocation({
-                        lat: position.coords.latitude,
-                        lng: position.coords.longitude
-                    });
-                },
-                () => {
-                    setLocationError("Location access denied. Using default farm coordinates.");
-                }
-            );
-        }
-    }, []);
 
     // Initialize with some historical data (keep existing logic)
     useEffect(() => {

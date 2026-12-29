@@ -1,4 +1,3 @@
-import React from 'react';
 import { useI18n } from '../utils/i18n';
 import Icon from './Icon';
 

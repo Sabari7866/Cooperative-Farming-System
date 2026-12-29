@@ -8,7 +8,7 @@ type Message = {
 };
 
 export default function FloatingChatbot() {
-  const { t, locale } = useI18n();
+  const { locale } = useI18n();
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([
     {
@@ -28,7 +28,7 @@ export default function FloatingChatbot() {
     setLoading(true);
 
     // Try backend API with better error handling
-    const apiUrl = import.meta.env.VITE_AI_PROXY_URL || 'http://localhost:3001/api/ai';
+    const apiUrl = import.meta.env.VITE_AI_PROXY_URL || 'http://localhost:3000/api/ai';
 
     try {
       const response = await fetch(apiUrl, {

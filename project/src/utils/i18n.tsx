@@ -1,15 +1,12 @@
 import React from 'react';
+import enYaml from '../i18n/en.yml?raw';
+import hiYaml from '../i18n/hi.yml?raw';
+import taYaml from '../i18n/ta.yml?raw';
 
 type Translations = Record<string, string>;
 type Locale = 'en' | 'ta' | 'hi';
 
-async function loadYaml(locale: Locale): Promise<Translations> {
-  // Load from src/i18n for dev build; Vite will serve assets
-  const path = `/src/i18n/${locale}.yml?v=${Math.random()}`;
-  const res = await fetch(path);
-  if (!res.ok) return {};
-  const text = await res.text();
-  // Minimal YAML parser for flat key: value pairs (no nesting)
+function parseYaml(text: string): Translations {
   const lines = text.split(/\r?\n/);
   const map: Translations = {};
   for (const line of lines) {
@@ -27,32 +24,33 @@ async function loadYaml(locale: Locale): Promise<Translations> {
   return map;
 }
 
+const BUNDLED_TRANSLATIONS: Record<Locale, Translations> = {
+  en: parseYaml(enYaml),
+  hi: parseYaml(hiYaml),
+  ta: parseYaml(taYaml),
+};
+
 export const I18nContext = React.createContext<{
   locale: Locale;
   t: (key: string) => string;
   setLocale: (l: Locale) => void;
-}>({ locale: 'en', t: (k) => k, setLocale: () => { } });
+}>({ locale: 'en', t: (k) => k, setLocale: () => {} });
 
 export function I18nProvider({ children }: { children: React.ReactNode }) {
   const [locale, setLocaleState] = React.useState<Locale>(
     (localStorage.getItem('locale') as Locale) || 'en',
   );
-  const [dict, setDict] = React.useState<Translations>({});
 
   const setLocale = React.useCallback((l: Locale) => {
     localStorage.setItem('locale', l);
     setLocaleState(l);
   }, []);
 
-  React.useEffect(() => {
-    loadYaml(locale)
-      .then(setDict)
-      .catch(() => setDict({}));
-  }, [locale]);
+  const dict = BUNDLED_TRANSLATIONS[locale] || BUNDLED_TRANSLATIONS.en;
 
   const t = React.useCallback(
     (key: string) => {
-      return dict[key] || key;
+      return dict[key] || BUNDLED_TRANSLATIONS.en[key] || key;
     },
     [dict],
   );

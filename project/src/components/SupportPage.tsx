@@ -6,7 +6,6 @@ import {
   MessageCircle,
   Phone,
   MapPin,
-  CheckCircle,
   Copy,
   LayoutDashboard,
   Crown,
@@ -18,7 +17,6 @@ import {
   ShieldCheck,
   Globe,
   Fingerprint,
-  X
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';

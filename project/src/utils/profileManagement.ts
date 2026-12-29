@@ -160,7 +160,7 @@ export function addSkill(userId: string, skill: string): WorkerProfile | null {
     }
 
     if (profile.skills.includes(skill)) {
-        toast.info('Skill already added');
+        toast('Skill already added', { icon: 'ℹ️' });
         return profile;
     }
 

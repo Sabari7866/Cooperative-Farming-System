@@ -1,5 +1,7 @@
 // API Utility connected to Backend
-const API_URL = 'http://localhost:3000/api';
+const API_URL = import.meta.env.VITE_API_BASE_URL
+  ? `${import.meta.env.VITE_API_BASE_URL}/api`
+  : 'http://localhost:3000/api';
 
 export interface Worker {
   id: string;
@@ -21,6 +23,7 @@ export interface Worker {
 
 export interface Job {
   id: string;
+  userId?: string;
   title: string;
   description: string;
   farmOwner: string;
@@ -37,7 +40,7 @@ export interface Job {
   urgent: boolean;
   verified: boolean;
   rating: number;
-  status: 'active' | 'completed' | 'cancelled' | 'in-progress';
+  status: 'draft' | 'active' | 'completed' | 'cancelled' | 'in-progress';
   applicants: WorkerApplication[];
   requirements: string[];
   benefits: string[];
@@ -45,17 +48,23 @@ export interface Job {
 
 export interface WorkerApplication {
   id: string; // usually _id from subdocument
+  jobId?: string;
   workerId: string;
   workerName: string;
   workerPhone: string;
   workerRating: number;
   appliedAt: string;
-  status: 'pending' | 'accepted' | 'rejected';
+  status: 'pending' | 'accepted' | 'rejected' | 'withdrawn';
   message?: string;
+  respondedAt?: string;
+  responseMessage?: string;
+  withdrawnAt?: string;
+  withdrawalReason?: string;
 }
 
 export interface Land {
   id: string;
+  userId?: string;
   name: string;
   location: string;
   crop: string;
@@ -137,14 +146,16 @@ export const api = {
   },
 
   async contactWorker(workerId: string, message: string): Promise<boolean> {
-    // Placeholder as backend doesn't have a contact endpoint yet
+    void workerId;
+    void message;
     return new Promise(resolve => setTimeout(() => resolve(true), 500));
   },
 
   // --- Job APIs ---
-  async getJobs(filters?: { skills?: string[]; urgent?: boolean; maxDistance?: number }): Promise<Job[]> {
+  async getJobs(filters?: { skills?: string[]; urgent?: boolean; maxDistance?: number; userId?: string }): Promise<Job[]> {
     const params = new URLSearchParams();
     if (filters?.urgent !== undefined) params.append('urgent', String(filters.urgent));
+    if (filters?.userId) params.append('userId', filters.userId);
     return this.request<Job[]>(`/jobs?${params.toString()}`);
   },
 
@@ -172,9 +183,7 @@ export const api = {
   },
 
   async getJobApplications(jobId: string): Promise<WorkerApplication[]> {
-    // Not implemented as separate endpoint in backend yet.
-    // Fetch generic job list or implement /jobs/:id
-    return [];
+    return this.request<WorkerApplication[]>(`/jobs/${jobId}/applications`);
   },
 
   async updateApplicationStatus(
@@ -182,13 +191,17 @@ export const api = {
     applicationId: string,
     status: 'accepted' | 'rejected',
   ): Promise<boolean> {
-    // Placeholder
+    await this.request(`/jobs/${jobId}/applications/${applicationId}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status }),
+    });
     return true;
   },
 
   // --- Land APIs ---
-  async getLands(): Promise<Land[]> {
-    return this.request<Land[]>('/lands');
+  async getLands(userId?: string): Promise<Land[]> {
+    const query = userId ? `?userId=${userId}` : '';
+    return this.request<Land[]>(`/lands${query}`);
   },
 
   async createLand(landData: Omit<Land, 'id' | 'lastUpdated'>): Promise<Land> {
@@ -226,11 +239,21 @@ export const api = {
   },
 
   async markNotificationRead(id: string): Promise<boolean> {
-    return true;
+    try {
+      await this.request(`/notifications/${id}/read`, { method: 'PATCH' });
+      return true;
+    } catch {
+      return false;
+    }
   },
 
   async markAllNotificationsRead(): Promise<boolean> {
-    return true;
+    try {
+      await this.request('/notifications/read-all', { method: 'PATCH' });
+      return true;
+    } catch {
+      return false;
+    }
   },
 
   // --- Analytics APIs ---

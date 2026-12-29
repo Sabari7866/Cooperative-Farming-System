@@ -614,7 +614,7 @@ export default function BuyerDashboard() {
         const newItem: CartItem = {
           id: negotiationItem.id,
           name: negotiationItem.title + ' (Negotiated)',
-          category: categoryFromTitle(negotiationItem.title),
+          category: categoryFromName(negotiationItem.title || negotiationItem.name, negotiationItem.category),
           price: Number(offerPrice),
           quantity: 1,
           unit: 'kg'

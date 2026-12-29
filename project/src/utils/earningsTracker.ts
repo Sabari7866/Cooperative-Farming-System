@@ -129,7 +129,7 @@ export function cancelEarning(earningId: string, reason?: string): WorkerEarning
     };
 
     saveEarnings(earnings);
-    toast.info('Earning cancelled');
+    toast('Earning cancelled', { icon: 'ℹ️' });
     return earnings[index];
 }
 

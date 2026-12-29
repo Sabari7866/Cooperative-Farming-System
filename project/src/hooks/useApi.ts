@@ -37,12 +37,12 @@ export function useWorkers(filters?: {
   return useApi(() => api.getWorkers(filters), [filters]);
 }
 
-export function useJobs(filters?: { skills?: string[]; urgent?: boolean; maxDistance?: number }) {
-  return useApi(() => api.getJobs(filters), [filters]);
+export function useJobs(filters?: { skills?: string[]; urgent?: boolean; maxDistance?: number; userId?: string }) {
+  return useApi(() => api.getJobs(filters), [filters?.userId, filters?.urgent]);
 }
 
-export function useLands() {
-  return useApi(() => api.getLands(), []);
+export function useLands(userId?: string) {
+  return useApi(() => api.getLands(userId), [userId]);
 }
 
 export function useNotifications() {

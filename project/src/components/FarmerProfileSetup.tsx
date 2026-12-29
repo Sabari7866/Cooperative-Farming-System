@@ -227,8 +227,11 @@ export default function FarmerProfileSetup() {
         const totalAcres = parseFloat(formData.farmAreaAcres);
         const acresPerCrop = parseFloat((totalAcres / formData.currentCrops.length).toFixed(1));
 
+        const localUserId = localStorage.getItem("currentUserId") || session?.id;
+
         for (const cropData of formData.currentCrops) {
           await api.createLand({
+            userId: localUserId,
             name: `${formData.farmLocation} - ${cropData.name}`,
             location: formData.farmLocation,
             crop: cropData.name,

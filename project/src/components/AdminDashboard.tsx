@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import Icon from './Icon';
 import LanguageSelector from './LanguageSelector';
 import { logoutAndRedirect } from '../utils/auth';
-import { toast, Toaster } from 'react-hot-toast';
+import { toast } from 'react-hot-toast';
 import { api, User, Job, Order, Land } from '../utils/api';
 
 const AdminDashboard = () => {
@@ -294,8 +294,8 @@ const AdminDashboard = () => {
                                         </span>
                                     </div>
                                     <p className="text-sm font-medium text-gray-500 mb-1">Total Orders</p>
-                                    <p className="text-3xl font-bold text-gray-900">{stats.totalProducts}</p>
-                                    <p className="text-xs text-gray-500 mt-2">Products listed</p>
+                                    <p className="text-3xl font-bold text-gray-900">{stats.totalOrders}</p>
+                                    <p className="text-xs text-gray-500 mt-2">{stats.totalProducts} products listed</p>
                                 </div>
 
                                 <div className="bg-white rounded-xl shadow-lg border border-gray-100 p-6 hover:shadow-xl transition-all">
@@ -383,15 +383,15 @@ const AdminDashboard = () => {
 
                             {/* Users by Role */}
                             <div className="grid md:grid-cols-3 gap-6">
-                                {['Farmer', 'Worker', 'Buyer'].map((role) => (
+                                {['Farmer', 'Worker', 'Buyer', 'Renter'].map((role) => (
                                     <div key={role} className="bg-white rounded-xl shadow-lg border border-gray-100 p-6">
                                         <h3 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
                                             <Icon name="Users" className="h-5 w-5 text-purple-600" />
-                                            {role}s ({recentUsers.filter(u => u.role === role).length})
+                                            {role}s ({recentUsers.filter(u => u.role?.toLowerCase() === role.toLowerCase()).length})
                                         </h3>
                                         <div className="space-y-3">
                                             {recentUsers
-                                                .filter(u => u.role === role)
+                                                .filter(u => u.role?.toLowerCase() === role.toLowerCase())
                                                 .map((user) => (
                                                     <div key={user.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
                                                         <div className="flex items-center gap-3">
@@ -981,7 +981,7 @@ const AdminDashboard = () => {
 
                                     return (
                                         <div className="space-y-4">
-                                            {messages.reverse().map((msg: any) => (
+                                            {[...messages].reverse().map((msg: any) => (
                                                 <div key={msg.id} className="border border-gray-200 rounded-lg p-6 hover:shadow-md transition-all bg-gray-50/50">
                                                     <div className="flex justify-between items-start mb-4">
                                                         <div className="flex items-center gap-3">
@@ -1020,8 +1020,8 @@ const AdminDashboard = () => {
                                                             className="px-4 py-2 border border-red-200 text-red-600 rounded-lg hover:bg-red-50 text-sm font-medium flex items-center gap-2"
                                                             onClick={() => {
                                                                 const updated = messages.filter((m: any) => m.id !== msg.id);
-                                                                localStorage.setItem('supportEmails', JSON.stringify(updated.reverse())); // Re-reverse to match original order
-                                                                window.location.reload(); // Simple reload to refresh
+                                                                localStorage.setItem('supportEmails', JSON.stringify(updated));
+                                                                window.location.reload();
                                                             }}
                                                         >
                                                             <Icon name="Trash2" className="h-4 w-4" />

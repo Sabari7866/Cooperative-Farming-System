@@ -1,11 +1,10 @@
 import { useMemo, useState, useEffect, useCallback } from 'react';
 import { useJobs, useJobActions } from '../hooks/useApi';
-import { logoutAndRedirect } from '../utils/auth';
+import { getSession, logoutAndRedirect } from '../utils/auth';
 import { useI18n } from '../utils/i18n';
 import LanguageSelector from './LanguageSelector';
 import FloatingChatbot from './FloatingChatbot';
 import Icon from './Icon';
-import { motion, AnimatePresence } from 'framer-motion';
 
 const skillFilters = ['all', 'Harvesting', 'Irrigation', 'Pest Control', 'Equipment'];
 
@@ -263,10 +262,11 @@ const FarmWorkerDashboard = () => {
 
     setApplyStatus('⏳ Applying...');
     try {
+      const session = getSession();
       await applyForJob(job.id, {
-        id: 'current-worker',
-        name: 'Demo Worker',
-        phone: '+91 99999 99999',
+        id: session?.id || 'current-worker',
+        name: session?.name || 'Demo Worker',
+        phone: session?.phone || '+91 99999 99999',
         rating: 4.8,
       });
 

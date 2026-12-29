@@ -16,7 +16,7 @@ import ErrorMessage from './ErrorMessage';
 import ResourceSharing from './ResourceSharing';
 import { api } from '../utils/api';
 import Icon from './Icon';
-import { logoutAndRedirect } from '../utils/auth';
+import { logoutAndRedirect, getSession } from '../utils/auth';
 import FloatingChatbot from './FloatingChatbot';
 import Marketplace from './Marketplace';
 import SmartCropDoctor from './SmartCropDoctor';
@@ -34,6 +34,8 @@ interface DashboardContentProps {
   cropAdvice: any; // Ideally this should be a specific type too
   analytics: any; // Ideally specific type
   loading: boolean;
+  lands: any[];
+  jobs?: any[];
 }
 
 interface LandContentProps {
@@ -148,54 +150,147 @@ const Sidebar = ({ activeTab, setActiveTab }: SidebarProps) => {
   );
 };
 
-const DashboardContent = ({ setActiveTab, cropAdvice, analytics }: DashboardContentProps) => {
+const LiveClock = () => {
+  const [time, setTime] = React.useState(new Date());
+  React.useEffect(() => {
+    const id = setInterval(() => setTime(new Date()), 1000);
+    return () => clearInterval(id);
+  }, []);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return (
+    <div className="flex flex-col items-end">
+      <span className="text-[11px] font-black text-emerald-300 tracking-widest font-mono">
+        {pad(time.getHours())}:{pad(time.getMinutes())}:{pad(time.getSeconds())}
+      </span>
+      <span className="text-[8px] text-slate-500 uppercase tracking-widest font-bold">
+        {time.toLocaleDateString('en-IN', { weekday: 'short', day: '2-digit', month: 'short' })}
+      </span>
+    </div>
+  );
+};
+
+const DashboardContent = ({ setActiveTab, cropAdvice, analytics, lands, jobs }: DashboardContentProps) => {
   const { t } = useI18n();
+
+  const userLands = lands || [];
+  const userJobs = jobs || [];
+
+  const totalLand = userLands.reduce(
+    (sum: number, land: any) => sum + (Number(land.acreage) || Number(land.acres) || 0),
+    0
+  );
+  const totalAcres = totalLand.toFixed(1);
+
+  const activeJobsCount = userJobs.filter((j: any) => j.status === 'active').length.toString() || '0';
+
+  const mainLand = userLands.length > 0 ? userLands[0] : null;
+  const mainCrop = mainLand?.crop?.toLowerCase() || 'rice';
+  const mainLandName = mainLand?.location || t('rice_fields_north_plot');
+  const irrigationAdvice = cropAdvice[mainCrop as keyof typeof cropAdvice]?.irrigation || cropAdvice.rice.irrigation;
+
   return (
     <div className="space-y-10 animate-fadeIn">
-      {/* Elite Welcome Section */}
-      <div className="relative group rounded-[3.5rem] overflow-hidden shadow-premium transition-all hover:shadow-emerald-100/50">
-        <div className="absolute inset-0 bg-slate-900 border-b-[8px] border-emerald-500/20 group-hover:bg-black transition-colors duration-1000"></div>
-        <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-emerald-600/10 rounded-full blur-[140px] -mr-64 -mt-64 pointer-events-none group-hover:opacity-100 opacity-60 transition-opacity"></div>
-        <div className="absolute bottom-0 left-0 w-96 h-96 bg-emerald-400/5 rounded-full blur-[100px] -ml-40 -mb-40 pointer-events-none"></div>
+      {/* Compact Innovative Welcome Section */}
+      <div className="relative group rounded-3xl overflow-hidden shadow-xl transition-all hover:shadow-emerald-200/30" style={{ background: 'linear-gradient(135deg, #0f172a 0%, #0d1f12 50%, #0f172a 100%)' }}>
+        {/* Animated floating particles */}
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          {[
+            { w: 3, h: 3, top: '15%', left: '8%', delay: '0s', dur: '3s' },
+            { w: 2, h: 2, top: '60%', left: '15%', delay: '1s', dur: '4s' },
+            { w: 4, h: 4, top: '30%', left: '85%', delay: '0.5s', dur: '5s' },
+            { w: 2, h: 2, top: '75%', left: '75%', delay: '2s', dur: '3.5s' },
+            { w: 3, h: 3, top: '45%', left: '50%', delay: '1.5s', dur: '4.5s' },
+          ].map((p, i) => (
+            <div key={i} className="absolute rounded-full bg-emerald-400/30" style={{ width: `${p.w * 4}px`, height: `${p.h * 4}px`, top: p.top, left: p.left, animation: `pulse ${p.dur} ${p.delay} infinite` }} />
+          ))}
+          <div className="absolute top-0 right-0 w-64 h-64 bg-emerald-500/8 rounded-full blur-[80px] -mr-20 -mt-20" />
+          <div className="absolute bottom-0 left-0 w-48 h-48 bg-teal-500/6 rounded-full blur-[60px] -ml-16 -mb-16" />
+        </div>
 
-        <div className="relative p-14 flex flex-col md:flex-row items-center justify-between gap-12">
-          <div className="flex-1">
-            <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="inline-flex items-center gap-4 px-6 py-3 rounded-full bg-emerald-600/20 backdrop-blur-3xl text-xs font-black text-emerald-300 mb-10 border border-emerald-500/20 shadow-glow uppercase tracking-[0.4em]">
-              <span className="w-3 h-3 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_15px_#10b981]"></span>
-              🌾 AgriSmart – Cultivating the Future
-            </motion.div>
-            <h2 className="text-6xl md:text-[8rem] font-black text-white mb-8 tracking-tighter leading-[0.85] drop-shadow-2xl">
-              Welcome to <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-green-300 to-teal-400">AgriSmart.</span>
-            </h2>
-            <p className="text-emerald-50/60 text-3xl max-w-2xl font-medium leading-tight tracking-tight mt-6">
-              🌱 <span className="text-white font-black underline decoration-emerald-500 decoration-[6px] underline-offset-[12px]">Connecting Farmers,</span> Cultivating the Future 🚜📱
-            </p>
+        {/* Top accent bar */}
+        <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-emerald-400/60 to-transparent" />
+
+        <div className="relative px-8 py-6 flex items-center justify-between gap-6">
+          {/* Left: branding + tagline */}
+          <div className="flex items-center gap-5 flex-1 min-w-0">
+            {/* Animated icon badge */}
+            <div className="shrink-0 w-14 h-14 bg-emerald-600/20 border border-emerald-500/30 rounded-2xl flex items-center justify-center backdrop-blur-sm group-hover:scale-110 group-hover:rotate-3 transition-all duration-500 shadow-lg">
+              <Icon name="Crown" className="h-7 w-7 text-emerald-400 drop-shadow-[0_0_8px_rgba(52,211,153,0.5)]" />
+            </div>
+
+            <div className="min-w-0">
+              {/* Live badge */}
+              <motion.div initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/20 text-[9px] font-black text-emerald-300 uppercase tracking-[0.35em] mb-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_6px_#10b981]" />
+                🌾 AgriSmart · Live
+              </motion.div>
+
+              <motion.h2
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.1 }}
+                className="text-2xl md:text-3xl font-black text-white leading-tight tracking-tighter"
+              >
+                Welcome to{' '}
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-green-300 to-teal-400">AgriSmart.</span>
+              </motion.h2>
+
+              <motion.p
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.2 }}
+                className="text-emerald-100/50 text-xs font-medium mt-1 tracking-wide"
+              >
+                🌱 <span className="text-emerald-300/70 font-semibold">Connecting Farmers,</span> Cultivating the Future
+              </motion.p>
+            </div>
           </div>
-          <div className="shrink-0 flex items-center justify-center">
-            <div className="w-40 h-40 bg-white/5 backdrop-blur-3xl rounded-[3rem] p-8 border border-white/10 shadow-premium flex items-center justify-center transform rotate-6 hover:rotate-0 transition-all duration-700 hover:scale-105 group-hover:border-emerald-500/30">
-              <Icon name="Crown" className="h-20 w-20 text-emerald-500 drop-shadow-[0_0_15px_rgba(16,185,129,0.4)]" />
+
+          {/* Center: quick stats pills */}
+          <div className="hidden md:flex items-center gap-3 shrink-0">
+            {[
+              { icon: 'MapPin', label: 'Acres', val: totalAcres, color: 'emerald' },
+              { icon: 'Users', label: 'Jobs', val: activeJobsCount.padStart(2, '0'), color: 'blue' },
+              { icon: 'Activity', label: 'Health', val: analytics?.healthScore || '94%', color: 'teal' },
+            ].map((s, i) => (
+              <motion.div
+                key={i}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.15 + i * 0.08 }}
+                className="flex flex-col items-center gap-1 px-4 py-2.5 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm hover:bg-white/10 hover:border-emerald-500/30 transition-all group/stat cursor-default"
+              >
+                <span className="text-lg font-black text-white group-hover/stat:text-emerald-300 transition-colors">{s.val}</span>
+                <span className="text-[9px] text-slate-400 uppercase tracking-widest font-bold">{s.label}</span>
+              </motion.div>
+            ))}
+          </div>
+
+          {/* Right: live clock + tamil motto */}
+          <div className="shrink-0 flex flex-col items-end gap-2">
+            <LiveClock />
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/30 border border-white/5">
+              <div className="flex -space-x-2">
+                {[1, 2, 3].map(i => (
+                  <div key={i} className="w-5 h-5 rounded-full bg-emerald-800 border-2 border-slate-900 flex items-center justify-center">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                  </div>
+                ))}
+              </div>
+              <span className="text-[8px] font-black text-emerald-400/70 uppercase tracking-[0.3em]">உழவே உயிர்</span>
             </div>
           </div>
         </div>
 
-        <div className="bg-black/40 backdrop-blur-md px-14 py-6 flex items-center gap-8 border-t border-white/5">
-          <div className="flex -space-x-4">
-            {[1, 2, 3].map(i => (
-              <div key={i} className="w-10 h-10 rounded-full bg-emerald-900 border-4 border-slate-900 shadow-2xl flex items-center justify-center">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              </div>
-            ))}
-          </div>
-          <span className="text-[10px] font-black text-emerald-400/80 uppercase tracking-[0.5em] leading-none">🌾 உழவே உயிர் · Farming is Life · AgriSmart Live</span>
-        </div>
+        {/* Bottom gradient line */}
+        <div className="h-px bg-gradient-to-r from-transparent via-emerald-500/20 to-transparent" />
       </div>
 
       {/* Stats Cards - Interactive Premium Grid */}
       <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
         {[
-          { label: t('card_total_land'), val: analytics?.totalLands || '8.2', unit: t('unit_acres'), icon: 'MapPin', color: 'emerald', trend: '+12%' },
-          { label: t('card_active_jobs'), val: analytics?.activeJobs || '03', unit: t('label_active_positions'), icon: 'Users', color: 'blue', trend: 'ACTIVE' },
+          { label: t('card_total_land'), val: totalAcres, unit: t('unit_acres'), icon: 'MapPin', color: 'emerald', trend: 'TOTAL' },
+          { label: t('card_active_jobs'), val: activeJobsCount.padStart(2, '0'), unit: t('label_active_positions'), icon: 'Users', color: 'blue', trend: 'ACTIVE' },
           { label: t('card_available_workers'), val: analytics?.availableWorkers || '15', unit: t('card_within_km'), icon: 'Phone', color: 'amber', trend: 'NEAR' },
           { label: 'Health Index', val: analytics?.healthScore || '94.8%', unit: 'AGGREGATE SCORE', icon: 'Activity', color: 'teal', trend: 'OPTIMAL' },
         ].map((stat, i) => (
@@ -283,9 +378,9 @@ const DashboardContent = ({ setActiveTab, cropAdvice, analytics }: DashboardCont
             </span>
           </div>
           <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl p-5 border border-blue-200">
-            <p className="text-blue-900 font-semibold mb-2">{t('rice_fields_north_plot')}</p>
+            <p className="text-blue-900 font-semibold mb-2">{mainLandName}</p>
             <p className="text-blue-700 text-sm leading-relaxed mb-4">
-              {cropAdvice.rice.irrigation}
+              {irrigationAdvice}
             </p>
             <button className="text-blue-700 text-sm font-semibold hover:text-blue-900 flex items-center space-x-1 group">
               <span>{t('view_full_schedule')}</span>
@@ -339,8 +434,8 @@ const DashboardContent = ({ setActiveTab, cropAdvice, analytics }: DashboardCont
               </div>
             </div>
             <div className="flex-1">
-              <p className="font-medium text-gray-900">{t('activity_rice_harvested')}</p>
-              <p className="text-sm text-gray-500">North plot completed successfully</p>
+              <p className="font-medium text-gray-900 capitalize">{mainCrop} Activity Updated</p>
+              <p className="text-sm text-gray-500">{mainLandName} completed successfully</p>
             </div>
             <span className="text-sm text-green-600 font-medium">{t('activity_2_hours_ago')}</span>
           </div>
@@ -957,7 +1052,6 @@ const JobsContent = ({
 import { AgroShop } from '../utils/api';
 
 const FarmerConnectionContent = () => {
-  const { t } = useI18n();
   const [activeTab, setActiveTab] = useState<'feed' | 'network' | 'profile'>('feed');
   const [postContent, setPostContent] = useState('');
 
@@ -1990,6 +2084,7 @@ export default function FarmOwnerDashboard() {
   const [showApplicationModal, setShowApplicationModal] = useState(false);
   const [applications, setApplications] = useState<any[]>([]);
   const [showWorkerFilters, setShowWorkerFilters] = useState(false);
+  const session = getSession();
   const [workerFilters, setWorkerFilters] = useState({
     skills: [] as string[],
     maxDistance: 50,
@@ -2003,24 +2098,26 @@ export default function FarmOwnerDashboard() {
   // Load sent offers from localStorage on mount
   React.useEffect(() => {
     const offers = JSON.parse(localStorage.getItem('workerOffers') || '[]');
-    const sentWorkerIds = new Set(offers.map((offer: any) => offer.workerId));
+    const sentWorkerIds = new Set<string>(offers.map((offer: any) => String(offer.workerId)));
     setSentOffers(sentWorkerIds);
   }, []);
 
-  // API hooks
   const {
     data: workers,
     loading: workersLoading,
     error: workersError,
   } = useWorkers(workerFilters);
-  const { data: jobs, loading: jobsLoading, error: jobsError, refetch: refetchJobs } = useJobs();
+
+  const currentUserId = localStorage.getItem("currentUserId") || session?.id;
+
+  const { data: jobs, loading: jobsLoading, error: jobsError, refetch: refetchJobs } = useJobs({ userId: currentUserId });
 
   const {
     data: lands,
     loading: landsLoading,
     error: landsError,
     refetch: refetchLands,
-  } = useLands();
+  } = useLands(currentUserId || session?.id);
   const { data: analytics, loading: analyticsLoading } = useAnalytics();
   const { data: agroShops, loading: agroShopsLoading, error: agroShopsError } = useAgroShops();
   const [showNotifications, setShowNotifications] = useState(false);
@@ -2126,7 +2223,9 @@ export default function FarmOwnerDashboard() {
         return;
       }
 
+      const localUserId = localStorage.getItem("currentUserId") || session?.id;
       await createLand({
+        userId: localUserId,
         name: landForm.name,
         location: landForm.location,
         crop: landForm.cropType,
@@ -2172,7 +2271,7 @@ export default function FarmOwnerDashboard() {
         message: 'Failed to add land. Please try again.',
       });
     }
-  }, [landForm, createLand, addToast, refetchLands]);
+  }, [landForm, createLand, addToast, refetchLands, session?.id]);
 
   const handleCreateJob = useCallback(async () => {
     try {
@@ -2185,11 +2284,13 @@ export default function FarmOwnerDashboard() {
         return;
       }
 
+      const localUserId = localStorage.getItem("currentUserId") || session?.id;
       await createJob({
+        userId: localUserId,
         title: jobForm.title,
         description: jobForm.description,
-        farmOwner: 'Current User', // This would come from auth context
-        farmOwnerPhone: '+91 98765 54321', // This would come from user profile
+        farmOwner: session?.name || 'Current User', // This would come from auth context
+        farmOwnerPhone: session?.phone || '+91 98765 54321', // This would come from user profile
         location: jobForm.location,
         distance: '0 km', // Would be calculated based on location
         workers: parseInt(jobForm.workers),
@@ -2263,7 +2364,7 @@ export default function FarmOwnerDashboard() {
           id: `OFFER-${Date.now()}`,
           workerId: worker.id,
           workerName: worker.name,
-          farmOwner: 'Current Farmer',
+          farmOwner: session?.name || 'Current Farmer',
           date: offerDate,
           status: 'pending',
           payment: jobForm.payment || `${worker.hourlyRate * 8}/day`,
@@ -2282,7 +2383,7 @@ export default function FarmOwnerDashboard() {
         setSentOffers(prev => new Set([...prev, worker.id]));
       }
     },
-    [addToast, jobForm.date, jobForm.payment],
+    [addToast, jobForm.date, jobForm.payment, session?.name],
   );
 
   const handleViewApplications = useCallback(
@@ -2328,6 +2429,13 @@ export default function FarmOwnerDashboard() {
     [selectedJobId, addToast],
   );
 
+  const filteredLands = (lands || []).filter(
+    (land: any) => land.userId === currentUserId
+  );
+  const filteredJobs = (jobs || []).filter(
+    (job: any) => job.userId === currentUserId
+  );
+
   const renderContent = () => {
     switch (activeTab) {
       case 'dashboard':
@@ -2337,6 +2445,8 @@ export default function FarmOwnerDashboard() {
             cropAdvice={cropAdvice}
             analytics={analytics}
             loading={analyticsLoading}
+            lands={filteredLands}
+            jobs={filteredJobs}
           />
         );
       case 'land':
@@ -2344,7 +2454,7 @@ export default function FarmOwnerDashboard() {
           <LandContent
             landForm={landForm}
             handleLandFormChange={handleLandFormChange}
-            myLands={lands || []}
+            myLands={filteredLands}
             onAddLand={handleAddLand}
             loading={landsLoading || createLandLoading}
             error={landsError}
@@ -2367,7 +2477,7 @@ export default function FarmOwnerDashboard() {
           <JobsContent
             jobForm={jobForm}
             handleJobFormChange={handleJobFormChange}
-            postedJobs={jobs || []}
+            postedJobs={filteredJobs}
             onCreateJob={handleCreateJob}
             loading={jobsLoading || createJobLoading}
             error={jobsError}
@@ -2418,6 +2528,8 @@ export default function FarmOwnerDashboard() {
             cropAdvice={cropAdvice}
             analytics={analytics}
             loading={analyticsLoading}
+            lands={filteredLands}
+            jobs={filteredJobs}
           />
         );
     }

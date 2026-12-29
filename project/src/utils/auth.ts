@@ -1,4 +1,4 @@
-export type UserRole = 'farmer' | 'worker' | 'buyer' | 'renter';
+export type UserRole = 'farmer' | 'worker' | 'buyer' | 'renter' | 'admin';
 
 export interface AuthSession {
   id?: string;
@@ -7,6 +7,7 @@ export interface AuthSession {
   email?: string;
   phone?: string;
   altPhone?: string;
+  alternatePhone?: string;
   farmName?: string;
   farmLocation?: string;
   farmLatitude?: number;
@@ -16,7 +17,9 @@ export interface AuthSession {
   // Worker details
   workerLocation?: string;
   workerTravelDistance?: number;
+  maxTravelKm?: number;
   workerSkills?: string[];
+  skills?: string;
   // Buyer details
   buyerAddressLine1?: string;
   buyerAddressLine2?: string;
@@ -29,6 +32,8 @@ export interface AuthSession {
   businessAddress?: string;
   serviceRadiusKm?: number;
   equipmentList?: Array<{ name: string; hourlyRate: string }>;
+  equipment?: string;
+  profileCompleted?: boolean;
 }
 
 const STORAGE_KEY = 'agri_auth_session';
@@ -57,6 +62,11 @@ export function updateSession(update: Partial<AuthSession>) {
 
 export function clearSession() {
   localStorage.removeItem(STORAGE_KEY);
+  localStorage.removeItem('currentUserId');
+  localStorage.removeItem('agri_lands');
+  localStorage.removeItem('agri_jobs');
+  localStorage.removeItem('agri_orders');
+  localStorage.removeItem('workerOffers');
 }
 
 export function isAuthenticated() {
@@ -217,7 +227,11 @@ export function registerUser(user: Omit<StoredUser, 'id' | 'passwordHash'> & { p
   writeUsers([newUser, ...users]);
   const session: AuthSession = { ...newUser } as unknown as AuthSession;
   delete (session as any).passwordHash;
+  clearSession();
   saveSession(session);
+  if (session.id) {
+    localStorage.setItem("currentUserId", session.id);
+  }
   return session;
 }
 
@@ -232,6 +246,10 @@ export function loginUser(identifier: string, password: string): AuthSession | n
   if (user.passwordHash !== naiveHash(password)) return null;
   const session: AuthSession = { ...user } as unknown as AuthSession;
   delete (session as any).passwordHash;
+  clearSession();
   saveSession(session);
+  if (session.id) {
+    localStorage.setItem("currentUserId", session.id);
+  }
   return session;
 }

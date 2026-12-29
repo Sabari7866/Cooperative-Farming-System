@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import Icon from './Icon';
 
 interface WeatherData {
@@ -16,7 +16,7 @@ interface WeatherData {
 export default function WeatherWidget() {
     const [weather, setWeather] = useState<WeatherData | null>(null);
     const [loading, setLoading] = useState(true);
-    const [location, setLocation] = useState('Your Farm');
+    const [location] = useState('Your Farm');
 
     useEffect(() => {
         // Simulate fetching weather data (in production, use OpenWeatherMap API)

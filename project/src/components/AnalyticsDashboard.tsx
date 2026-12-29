@@ -2,8 +2,6 @@ import { useState, useEffect } from 'react';
 import {
   LineChart,
   Line,
-  BarChart,
-  Bar,
   PieChart,
   Pie,
   Cell,
@@ -14,7 +12,7 @@ import {
   Legend,
   ResponsiveContainer,
 } from 'recharts';
-import { TrendingUp, Package, Briefcase, Users, Calendar, DollarSign } from 'lucide-react';
+import { TrendingUp, Package, Briefcase, Calendar, DollarSign } from 'lucide-react';
 
 interface AnalyticsData {
   totalProducts: number;
@@ -218,12 +216,12 @@ export default function AnalyticsDashboard() {
                   cx="50%"
                   cy="50%"
                   labelLine={false}
-                  label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
+                  label={({ name, percent = 0 }) => `${name}: ${(percent * 100).toFixed(0)}%`}
                   outerRadius={100}
                   fill="#8884d8"
                   dataKey="value"
                 >
-                  {analytics.productsByCategory.map((entry, index) => (
+                  {analytics.productsByCategory.map((_entry, index) => (
                     <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                   ))}
                 </Pie>

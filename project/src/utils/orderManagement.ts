@@ -258,7 +258,7 @@ export function addToWishlist(
     );
 
     if (exists) {
-        toast.info('Product already in wishlist');
+        toast('Product already in wishlist', { icon: 'ℹ️' });
         return wishlists.find((w) => w.buyerId === buyerId && w.productId === productId)!;
     }
 

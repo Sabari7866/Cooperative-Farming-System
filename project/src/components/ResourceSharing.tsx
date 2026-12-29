@@ -37,13 +37,6 @@ const ResourceSharing = () => {
   const [sortBy, setSortBy] = useState('rating');
   const [sentRequests, setSentRequests] = useState<string[]>([]);
   const [showAddResourceModal, setShowAddResourceModal] = useState(false);
-  const [showRespondModal, setShowRespondModal] = useState(false);
-  const [selectedAlert, setSelectedAlert] = useState<any>(null);
-  const [respondForm, setRespondForm] = useState({
-    price: '',
-    message: '',
-    availability: '',
-  });
   const [newResourceForm, setNewResourceForm] = useState({
     title: '',
     category: 'equipment',
@@ -231,7 +224,7 @@ const ResourceSharing = () => {
     window.addEventListener('storage', loadRequests);
     return () => window.removeEventListener('storage', loadRequests);
   }, []);
-  const [alerts] = useState([
+  const [alerts, setAlerts] = useState([
     {
       id: '1',
       title: 'Need Harvester Urgently',
@@ -357,7 +350,6 @@ const ResourceSharing = () => {
     }
   }, []);
 
-  const resourcesLoading = false;
   const incomingLoading = false;
   const alertsLoading = false;
   const analyticsLoading = false;
@@ -436,7 +428,7 @@ const ResourceSharing = () => {
       'Condition',
     ]);
     addToast({ type: 'success', title: t('exported'), message: t('resources_exported_csv') });
-  }, [resources, addToast]);
+  }, [resources, addToast, t]);
 
   const handleRequestResource = useCallback(
     async (resource: any) => {
@@ -452,7 +444,18 @@ const ResourceSharing = () => {
 
         const startDate = new Date(requestForm.startDate);
         const endDate = new Date(requestForm.endDate);
-        const days = Math.ceil((endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24));
+        if (endDate < startDate) {
+          addToast({
+            type: 'error',
+            title: 'Invalid Date Range',
+            message: 'End date must be on or after the start date.',
+          });
+          return;
+        }
+        const days = Math.max(
+          1,
+          Math.ceil((endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24)),
+        );
         const totalCost =
           days * resource.pricePerDay +
           (requestForm.deliveryRequired ? resource.deliveryCharge : 0);
@@ -555,17 +558,31 @@ const ResourceSharing = () => {
         return;
       }
 
-      await createResourceAlert({
-        farmerId: 'current-farmer',
+      const alertPayload = {
+        id: `ALERT-${Date.now()}`,
         title: alertForm.title,
         description: alertForm.description,
         category: alertForm.category,
         maxBudget: parseInt(alertForm.maxBudget),
         maxDistance: parseInt(alertForm.maxDistance) || 20,
         urgency: alertForm.urgency,
-        requiredBy: alertForm.requiredBy,
+        requiredBy: alertForm.requiredBy || new Date().toISOString().split('T')[0],
+        responses: [],
+      };
+
+      await createResourceAlert({
+        farmerId: 'current-farmer',
+        title: alertPayload.title,
+        description: alertPayload.description,
+        category: alertPayload.category,
+        maxBudget: alertPayload.maxBudget,
+        maxDistance: alertPayload.maxDistance,
+        urgency: alertPayload.urgency,
+        requiredBy: alertPayload.requiredBy,
         contactInfo: '+91 98765 54321',
       });
+
+      setAlerts(prev => [alertPayload, ...prev]);
 
       setShowAlertModal(false);
       setAlertForm({
@@ -693,22 +710,6 @@ const ResourceSharing = () => {
     addToast({ type: 'success', title: 'Success', message: 'Resource listed successfully' });
   }, [newResourceForm, addToast]);
 
-  const handleRespondToAlert = useCallback(() => {
-    if (!respondForm.price || !respondForm.message) {
-      addToast({ type: 'error', title: 'Error', message: 'Please fill in response details' });
-      return;
-    }
-
-    // In a real app, this would hit an API
-    addToast({
-      type: 'success',
-      title: 'Response Sent',
-      message: `Your response has been sent to the alert owner.`
-    });
-    setShowRespondModal(false);
-    setRespondForm({ price: '', message: '', availability: '' });
-  }, [respondForm, addToast]);
-
   const getConditionColor = (condition: any) => {
     switch (condition) {
       case 'excellent':
@@ -779,6 +780,12 @@ const ResourceSharing = () => {
                 <option value="price">Lowest Price</option>
                 <option value="distance">Nearest</option>
               </select>
+              <button
+                onClick={exportResourcesCSV}
+                className="bg-gray-100 text-gray-700 px-4 py-3 rounded-2xl hover:bg-gray-200 transition-all font-bold text-sm"
+              >
+                Export CSV
+              </button>
               <button
                 onClick={() => setShowAddResourceModal(true)}
                 className="bg-green-600 text-white px-6 py-3 rounded-2xl hover:bg-green-700 transition-all flex items-center space-x-2 font-bold shadow-lg shadow-green-200"
@@ -1864,6 +1871,132 @@ const ResourceSharing = () => {
               <button
                 onClick={() => setShowSettingsModal(false)}
                 className="flex-1 bg-gray-200 text-gray-700 py-2.5 rounded-lg hover:bg-gray-300 transition-colors font-medium"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Add Resource Modal */}
+      {showAddResourceModal && (
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-2xl shadow-xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 space-y-4">
+            <div className="flex items-center justify-between border-b border-gray-100 pb-3">
+              <h3 className="text-lg font-bold text-gray-900">List a Farm Resource</h3>
+              <button
+                onClick={() => setShowAddResourceModal(false)}
+                className="text-gray-400 hover:text-gray-600 text-sm font-bold"
+              >
+                Close
+              </button>
+            </div>
+
+            <div className="space-y-3">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Title *</label>
+                <input
+                  type="text"
+                  value={newResourceForm.title}
+                  onChange={(e) => setNewResourceForm({ ...newResourceForm, title: e.target.value })}
+                  placeholder="e.g., Rotavator / Tractor"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
+                  <select
+                    value={newResourceForm.category}
+                    onChange={(e) => setNewResourceForm({ ...newResourceForm, category: e.target.value })}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                  >
+                    <option value="equipment">Equipment</option>
+                    <option value="tools">Tools</option>
+                    <option value="seeds">Seeds</option>
+                    <option value="fertilizer">Fertilizer</option>
+                    <option value="pesticide">Pesticide</option>
+                    <option value="storage">Storage</option>
+                    <option value="transport">Transport</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Condition</label>
+                  <select
+                    value={newResourceForm.condition}
+                    onChange={(e) => setNewResourceForm({ ...newResourceForm, condition: e.target.value })}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                  >
+                    <option value="excellent">Excellent</option>
+                    <option value="good">Good</option>
+                    <option value="fair">Fair</option>
+                  </select>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Price / Day (₹) *</label>
+                  <input
+                    type="number"
+                    value={newResourceForm.pricePerDay}
+                    onChange={(e) => setNewResourceForm({ ...newResourceForm, pricePerDay: e.target.value })}
+                    placeholder="1500"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Price / Hour (₹)</label>
+                  <input
+                    type="number"
+                    value={newResourceForm.pricePerHour}
+                    onChange={(e) => setNewResourceForm({ ...newResourceForm, pricePerHour: e.target.value })}
+                    placeholder="250"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                  />
+                </div>
+              </div>
+              <div className="flex items-center gap-3">
+                <label className="flex items-center gap-2 text-sm text-gray-700">
+                  <input
+                    type="checkbox"
+                    checked={newResourceForm.deliveryAvailable}
+                    onChange={(e) => setNewResourceForm({ ...newResourceForm, deliveryAvailable: e.target.checked })}
+                  />
+                  Delivery Available
+                </label>
+                {newResourceForm.deliveryAvailable && (
+                  <input
+                    type="number"
+                    value={newResourceForm.deliveryCharge}
+                    onChange={(e) => setNewResourceForm({ ...newResourceForm, deliveryCharge: e.target.value })}
+                    placeholder="Delivery fee (₹)"
+                    className="flex-1 px-3 py-1.5 border border-gray-300 rounded-lg text-sm"
+                  />
+                )}
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
+                <textarea
+                  rows={3}
+                  value={newResourceForm.description}
+                  onChange={(e) => setNewResourceForm({ ...newResourceForm, description: e.target.value })}
+                  placeholder="Describe specs, availability, or attachment details"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                />
+              </div>
+            </div>
+
+            <div className="flex gap-3 pt-2">
+              <button
+                onClick={handleAddResource}
+                className="flex-1 bg-green-600 text-white py-2.5 rounded-lg hover:bg-green-700 font-medium"
+              >
+                Publish Resource
+              </button>
+              <button
+                onClick={() => setShowAddResourceModal(false)}
+                className="flex-1 bg-gray-100 text-gray-700 py-2.5 rounded-lg hover:bg-gray-200 font-medium"
               >
                 Cancel
               </button>

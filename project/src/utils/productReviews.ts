@@ -200,7 +200,7 @@ export function voteHelpful(reviewId: string, userId: string): ProductReview | n
     const voteKey = `${reviewId}_${userId}`;
 
     if (votes[voteKey]) {
-        toast.info('You have already voted on this review');
+        toast('You have already voted on this review', { icon: 'ℹ️' });
         return reviews[index];
     }
 
@@ -230,7 +230,7 @@ export function voteNotHelpful(reviewId: string, userId: string): ProductReview 
     const voteKey = `${reviewId}_${userId}`;
 
     if (votes[voteKey]) {
-        toast.info('You have already voted on this review');
+        toast('You have already voted on this review', { icon: 'ℹ️' });
         return reviews[index];
     }
 

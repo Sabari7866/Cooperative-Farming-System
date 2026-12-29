@@ -1,12 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import Icon from './Icon';
 import { useI18n } from '../utils/i18n';
 import { loginUser, saveSession, registerUser, loginUser as login, getSession } from '../utils/auth';
 import type { UserRole } from '../utils/auth';
 import { useNavigate } from 'react-router-dom';
-import SupportModal from './SupportModal';
-import CropsShowcase from './CropsShowcase';
 
 export default function LoginModern() {
   const navigate = useNavigate();
@@ -27,17 +25,6 @@ export default function LoginModern() {
   const [passwordError, setPasswordError] = useState<string | null>(null);
   const [confirmPasswordError, setConfirmPasswordError] = useState<string | null>(null);
   const [isVideoTheme, setIsVideoTheme] = useState(false);
-
-  const localeOptions: Array<{
-    id: 'en' | 'hi' | 'ta';
-    label: string;
-    accent: string;
-    flag: string;
-  }> = [
-      { id: 'en', label: 'English', accent: 'from-emerald-500 to-green-600', flag: '🇬🇧' },
-      { id: 'hi', label: 'हिन्दी', accent: 'from-amber-500 to-orange-500', flag: '🇮🇳' },
-      { id: 'ta', label: 'தமிழ்', accent: 'from-purple-500 to-pink-500', flag: '🇮🇳' },
-    ];
 
   const heroVideoSrc = 'https://cdn.coverr.co/videos/coverr-farmer-with-tablet-4100/1080p.mp4';
 
@@ -231,6 +218,9 @@ export default function LoginModern() {
         }
         navigate('/renter');
         return;
+      case 'admin':
+        navigate('/admin');
+        return;
       default:
         // Fallback to login if role is unknown
         console.warn('Unknown role:', userRole);
@@ -241,11 +231,6 @@ export default function LoginModern() {
   // Date & time for the top info row
   const [currentDate, setCurrentDate] = useState('');
   const [currentTime, setCurrentTime] = useState('');
-
-  // Parallax for background shapes
-  const { scrollYProgress } = useScroll();
-  const bgTranslateYSlow = useTransform(scrollYProgress, [0, 1], [0, 40]);
-  const bgTranslateYFast = useTransform(scrollYProgress, [0, 1], [0, 80]);
 
   useEffect(() => {
     const updateDateTime = () => {
@@ -1101,7 +1086,7 @@ export default function LoginModern() {
                         </button>
                         <button
                           type="button"
-                          className="w-full flex justify_between items-center px-3 py-2 rounded-lg bg-blue-50 hover:bg-blue-100 border border-blue-200 text-slate-700 transition"
+                          className="w-full flex justify-between items-center px-3 py-2 rounded-lg bg-blue-50 hover:bg-blue-100 border border-blue-200 text-slate-700 transition"
                           onClick={() => {
                             login('worker@demo.com', 'password');
                             navigate('/farm-worker');
@@ -1115,7 +1100,7 @@ export default function LoginModern() {
                         </button>
                         <button
                           type="button"
-                          className="w-full flex justify_between items-center px-3 py-2 rounded-lg bg-purple-50 hover:bg-purple-100 border border-purple-200 text-slate-700 transition"
+                          className="w-full flex justify-between items-center px-3 py-2 rounded-lg bg-purple-50 hover:bg-purple-100 border border-purple-200 text-slate-700 transition"
                           onClick={() => {
                             login('buyer@demo.com', 'password');
                             navigate('/buyer');
@@ -1129,7 +1114,7 @@ export default function LoginModern() {
                         </button>
                         <button
                           type="button"
-                          className="w-full flex justify_between items-center px-3 py-2 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-slate-700 transition"
+                          className="w-full flex justify-between items-center px-3 py-2 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-slate-700 transition"
                           onClick={() => {
                             login('renter@demo.com', 'password');
                             navigate('/renter');
