@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { MessageCircle, X, Send } from 'lucide-react';
 import { useI18n } from '../utils/i18n';
 
@@ -18,6 +18,34 @@ export default function FloatingChatbot() {
   ]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
+  const messagesContainerRef = useRef<HTMLDivElement>(null);
+  const lastMessageRef = useRef<HTMLDivElement>(null);
+
+  // ChatGPT-style auto-scroll: follow user prompt/loading to bottom,
+  // and align long AI replies to the top of the latest response bubble.
+  useEffect(() => {
+    if (!isOpen) return;
+    const container = messagesContainerRef.current;
+    if (!container) return;
+
+    const frame = requestAnimationFrame(() => {
+      const lastMsg = messages[messages.length - 1];
+      const lastEl = lastMessageRef.current;
+
+      if (loading || !lastMsg || lastMsg.role === 'user' || !lastEl) {
+        container.scrollTo({ top: container.scrollHeight, behavior: 'smooth' });
+        return;
+      }
+
+      const fitsInView = lastEl.offsetHeight + 24 <= container.clientHeight;
+      const targetTop = fitsInView
+        ? container.scrollHeight
+        : Math.max(0, lastEl.offsetTop - 12);
+      container.scrollTo({ top: targetTop, behavior: 'smooth' });
+    });
+
+    return () => cancelAnimationFrame(frame);
+  }, [messages, loading, isOpen]);
 
   const send = async () => {
     if (!input.trim() || loading) return;
@@ -120,10 +148,14 @@ export default function FloatingChatbot() {
           </div>
 
           {/* Messages */}
-          <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-gray-50 dark:bg-gray-900">
+          <div
+            ref={messagesContainerRef}
+            className="relative flex-1 overflow-y-auto p-4 space-y-4 bg-gray-50 dark:bg-gray-900"
+          >
             {messages.map((m, i) => (
               <div
                 key={i}
+                ref={i === messages.length - 1 ? lastMessageRef : undefined}
                 className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}
               >
                 <div

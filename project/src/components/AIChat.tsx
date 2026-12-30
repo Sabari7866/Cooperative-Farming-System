@@ -54,6 +54,31 @@ export default function AIChat({ initialContext = '', onClose }: AIChatProps) {
   const [input, setInput] = React.useState('');
   const [loading, setLoading] = React.useState(false);
   const [isListening, setIsListening] = React.useState(false);
+  const messagesContainerRef = React.useRef<HTMLDivElement>(null);
+  const lastMessageRef = React.useRef<HTMLDivElement>(null);
+
+  React.useEffect(() => {
+    const container = messagesContainerRef.current;
+    if (!container) return;
+
+    const frame = requestAnimationFrame(() => {
+      const lastMsg = messages[messages.length - 1];
+      const lastEl = lastMessageRef.current;
+
+      if (loading || !lastMsg || lastMsg.role === 'user' || !lastEl) {
+        container.scrollTo({ top: container.scrollHeight, behavior: 'smooth' });
+        return;
+      }
+
+      const fitsInView = lastEl.offsetHeight + 24 <= container.clientHeight;
+      const targetTop = fitsInView
+        ? container.scrollHeight
+        : Math.max(0, lastEl.offsetTop - 12);
+      container.scrollTo({ top: targetTop, behavior: 'smooth' });
+    });
+
+    return () => cancelAnimationFrame(frame);
+  }, [messages, loading]);
 
   // Speech Recognition Setup
   const handleVoiceStart = () => {
@@ -225,10 +250,14 @@ export default function AIChat({ initialContext = '', onClose }: AIChatProps) {
         </button>
       </div>
 
-      <div className="h-64 overflow-y-auto border border-gray-100 rounded-xl p-3 mb-3 bg-gray-50/50 shadow-inner">
+      <div
+        ref={messagesContainerRef}
+        className="relative h-64 overflow-y-auto border border-gray-100 rounded-xl p-3 mb-3 bg-gray-50/50 shadow-inner"
+      >
         {messages.map((m, i) => (
           <div
             key={i}
+            ref={i === messages.length - 1 ? lastMessageRef : undefined}
             className={`flex flex-col mb-3 ${m.role === 'assistant' ? 'items-start' : 'items-end'}`}
           >
             <span className={`text-[10px] text-gray-400 mb-1 px-1`}>{m.role === 'assistant' ? 'AI Assistant' : 'You'}</span>
