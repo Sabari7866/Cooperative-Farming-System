@@ -46,7 +46,9 @@ const SupportModal: React.FC<SupportModalProps> = ({ isOpen, onClose }) => {
 
     try {
       // Send email using backend API
-      const apiBase = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000';
+      const apiBase = (
+        import.meta.env.VITE_API_BASE_URL || (import.meta.env.PROD ? '' : 'http://localhost:3000')
+      ).replace(/\/+$/, '');
       const response = await fetch(`${apiBase}/api/send-support-email`, {
         method: 'POST',
         headers: {

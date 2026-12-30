@@ -1,7 +1,8 @@
 // API Utility connected to Backend
-const API_URL = import.meta.env.VITE_API_BASE_URL
-  ? `${import.meta.env.VITE_API_BASE_URL}/api`
-  : 'http://localhost:3000/api';
+const API_BASE = (
+  import.meta.env.VITE_API_BASE_URL || (import.meta.env.PROD ? '' : 'http://localhost:3000')
+).replace(/\/+$/, '');
+const API_URL = `${API_BASE}/api`;
 
 export interface Worker {
   id: string;

@@ -28,7 +28,10 @@ export default function FloatingChatbot() {
     setLoading(true);
 
     // Try backend API with better error handling
-    const apiUrl = import.meta.env.VITE_AI_PROXY_URL || 'http://localhost:3000/api/ai';
+    const apiBase = (
+      import.meta.env.VITE_API_BASE_URL || (import.meta.env.PROD ? '' : 'http://localhost:3000')
+    ).replace(/\/+$/, '');
+    const apiUrl = import.meta.env.VITE_AI_PROXY_URL || `${apiBase}/api/ai`;
 
     try {
       const response = await fetch(apiUrl, {

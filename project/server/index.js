@@ -24,7 +24,11 @@ const JWT_SECRET = process.env.JWT_SECRET || 'agri-smart-secret-key-change-this'
 app.use(cors());
 app.use(express.json());
 
-// Health check endpoint
+// Root and health check endpoints
+app.get('/', (req, res) => {
+  res.json({ ok: true, service: 'AgriSmart Backend API', health: '/api/health' });
+});
+
 app.get('/api/health', (req, res) => {
   res.json({
     ok: true,
@@ -1175,9 +1179,11 @@ app.post('/api/send-support-email', async (req, res) => {
 });
 
 
-const port = process.env.PORT || 3000;
-if (process.env.NODE_ENV !== 'production') {
-  app.listen(port, () => console.log(`Backend server running on http://localhost:${port} with separate User & Profile DB`));
+const port = Number(process.env.PORT) || 3000;
+if (!process.env.VERCEL) {
+  app.listen(port, '0.0.0.0', () =>
+    console.log(`Backend server running on port ${port} with separate User & Profile DB`)
+  );
 }
 
 module.exports = app;

@@ -2,12 +2,24 @@ const mongoose = require('mongoose');
 
 const connectDB = async () => {
     try {
-        // Default to local MongoDB if MONGODB_URI is not defined
-        const uri = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/agrismart';
+        // Use MONGODB_URI / MONGO_URL in production, defaulting to local MongoDB in dev
+        const uri =
+            process.env.MONGODB_URI ||
+            process.env.MONGO_URL ||
+            'mongodb://127.0.0.1:27017/agrismart';
 
-        await mongoose.connect(uri);
+        const hasDbPath = /^mongodb(?:\+srv)?:\/\/[^/]+\/[^?]+/.test(uri);
+        const options = {};
+        if (!hasDbPath) {
+            options.dbName = process.env.MONGODB_DB_NAME || 'agrismart';
+            if (uri.includes('@') && !uri.includes('authSource=')) {
+                options.authSource = 'admin';
+            }
+        }
 
-        console.log(`✅ MongoDB Connected: ${mongoose.connection.host}`);
+        await mongoose.connect(uri, options);
+
+        console.log(`✅ MongoDB Connected: ${mongoose.connection.host}/${mongoose.connection.name}`);
     } catch (error) {
         console.error(`❌ Error: ${error.message}`);
         process.exit(1);
