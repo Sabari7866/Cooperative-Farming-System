@@ -1019,9 +1019,15 @@ function isAgricultureOrDashboardRelated(text) {
   const keywords = [
     'crop', 'farm', 'agri', 'soil', 'fertilizer', 'fertiliser', 'irrigation', 'pest', 'harvest',
     'rice', 'paddy', 'wheat', 'cotton', 'corn', 'maize', 'sugarcane', 'soybean', 'tomato', 'potato',
-    'onion', 'weather', 'job', 'worker', 'dashboard', 'yield', 'sowing', 'planting', 'seed',
-    'water', 'temperature', 'organic', 'compost', 'disease', 'insect', 'weed', 'moisture',
-    'drip', 'sprinkler', 'land', 'npk', 'urea', 'dap', 'resource', 'profile', 'hello', 'hi', 'help'
+    'onion', 'chili', 'chilli', 'pulse', 'banana', 'groundnut', 'weather', 'job', 'worker',
+    'dashboard', 'yield', 'sowing', 'planting', 'seed', 'water', 'temperature', 'organic',
+    'compost', 'vermicompost', 'manure', 'disease', 'insect', 'weed', 'moisture', 'drip',
+    'sprinkler', 'land', 'npk', 'urea', 'dap', 'mop', 'potash', 'zinc', 'sulphur', 'nitrogen',
+    'phosphorus', 'potassium', 'resource', 'profile', 'bollworm', 'borer', 'hopper', 'aphid',
+    'whitefly', 'thrips', 'blast', 'blight', 'wilt', 'rot', 'rust', 'mildew', 'fungus',
+    'pesticide', 'fungicide', 'herbicide', 'neem', 'clay', 'loam', 'sandy', 'mulch', 'ph',
+    'acre', 'hectare', 'nursery', 'spacing', 'rain', 'humidity', 'sensor', 'iot', 'drone',
+    'hello', 'hi', 'help', 'cost', 'subsidy', 'control', 'spray', 'prevent'
   ];
   return keywords.some(k => lowerText.includes(k));
 }
@@ -1124,27 +1130,91 @@ Respond in ${(locale === 'ta' ? 'Tamil' : locale === 'hi' ? 'Hindi' : 'English')
 // Enhanced local fallback with comprehensive agricultural knowledge
 function getEnhancedLocalResponse(question, locale = 'en') {
   const q = question.toLowerCase();
+  const note =
+    locale === 'en'
+      ? '\n\n💡 _Local knowledge base reply. Add `GOOGLE_API_KEY` in Railway Variables (or `server/.env`) for live Gemini AI with web search._'
+      : '';
 
-  // Crop-specific responses with web-quality information
-  if (/rice|paddy/i.test(q)) {
-    if (/disease|blast|blight/i.test(q)) {
-      return `🌾 Rice Disease Management (Latest Best Practices):\n\n🔬 **Blast Disease:**\n- Chemical: Tricyclazole 75% WP @ 0.6g/L or Tebuconazole 50% + Trifloxystrobin 25% WG @ 0.4g/L\n- Timing: Spray at tillering, booting, and heading stages\n- Preventive measures: Use resistant varieties like Pusa Basmati 1121, maintain silicon balance\n\n🦠 **Bacterial Leaf Blight:**\n- Chemical: Copper oxychloride 50% WP @ 3g/L or Streptocycline @ 100ppm\n- Cultural: Destroy stubbles, avoid excess nitrogen\n\n🌿 **Sheath Blight:**\n- Chemical: Validamycin 3% L @ 2ml/L or Hexaconazole 5% EC @ 2ml/L\n- Apply near water level at maximum tillering stage\n\n✅ **Prevention Strategy:**\n- Balanced NPK (avoid excess N)\n- Proper spacing (20x15 cm)\n- Remove infected plants immediately\n- Seed treatment with Pseudomonas fluorescens`;
-    }
-    if (/fertilizer|npk/i.test(q)) {
-      return `🌾 Rice Fertilizer Program (Research-Based):\n\n📊 **NPK Recommendation (per hectare):**\n- Nitrogen (N): 120 kg\n- Phosphorus (P₂O₅): 60 kg  \n- Potassium (K₂O): 40 kg\n- Zinc Sulphate: 25 kg (if deficient)\n\n⏰ **Application Schedule:**\n\n1️⃣ **Basal (Day 0):**\n- Full P & K\n- 50% of N\n= 130 kg DAP + 50 kg MOP + 50 kg Urea\n\n2️⃣ **First Top Dressing (25-30 DAS):**\n- 25% of N = 60 kg Urea\n\n3️⃣ **Second Top Dressing (PI stage, ~55 DAS):**\n- 25% of N = 60 kg Urea\n\n💡 **Tips:**\n- Apply with irrigation/rain\n- Use LCC (Leaf Color Chart) for precision\n- Add 10 tons FYM before puddling\n- For SRI method, reduce N by 25%`;
+  // Cotton: Pink bollworm / bollworm management
+  if (/pink\s*bollworm|bollworm/i.test(q) || (/cotton/i.test(q) && /pest|worm|insect|control|spray|rosette/i.test(q))) {
+    return `🌿 **Cotton Pink Bollworm (PBW) Management Guide:**\n\n👁️ **1. Early Monitoring & Traps:**\n- Install **4–5 pheromone traps/acre** at ~45 days after sowing (DAS) to track adult moths (replace lures every 3–4 weeks).\n- **Action Threshold (ETL):** Spray when trap catch reaches **≥8 moths/trap/night for 3 consecutive nights** or **≥10% rosette flowers / damaged green bolls**.\n\n🧹 **2. Cultural & Mechanical Control:**\n- Pluck and destroy **rosette flowers** and dropped squares/bolls weekly.\n- Avoid extending the crop beyond **150–160 days** (no ratoon/second flush).\n- After final picking, shred stalks or let sheep/goats graze to break the pest lifecycle, followed by deep summer ploughing.\n- Practice **crop rotation** with legumes/cereals.\n\n🌱 **3. Organic & Biological Control:**\n- Release **Trichogramma bactrae** egg cards @ 60,000/acre when moths appear.\n- Spray **Neem oil (1500 ppm) @ 5 ml/L** or **NSKE 5%** at early flowering to deter egg laying.\n\n⚗️ **4. Chemical Control (only when ETL is crossed):**\n- Early stage (60–75 DAS): **Profenofos 50% EC @ 2 ml/L** or **Thiodicarb 75% WP @ 1.5 g/L**.\n- Later stage (80–110 DAS): **Emamectin benzoate 5% SG @ 0.4 g/L** or **Chlorantraniliprole 18.5% SC @ 0.3 ml/L**.\n- Rotate chemical groups and avoid repeated synthetic pyrethroids early in the season.${note}`;
+  }
+
+  // Rice / Paddy irrigation
+  if (/rice|paddy/i.test(q) && /irrigat|water|drip|sprinkler|flood|awd/i.test(q)) {
+    return `🌾 **Best Irrigation Methods for Rice (Paddy):**\n\n✅ **Best Overall (Lowland Rice): Alternate Wetting & Drying (AWD)**\n- Saves **25–30% water** and strengthens roots with **no yield loss** compared to continuous flooding.\n- Re-irrigate to **3–5 cm** only when the field water table drops **15 cm below the soil surface** (use a perforated PVC "pani pipe" to check).\n- **Exception:** Keep continuous **3–5 cm shallow standing water** during **transplanting (first 10 days)**, **panicle initiation**, and **flowering/grain filling**.\n\n💧 **Stage-by-Stage Water Guide:**\n- **Nursery / Transplanting (Day 0–20):** Keep puddled field at **2–3 cm** water.\n- **Tillering / Growing (Day 21–55):** Follow **AWD** (brief soil aeration encourages stronger tillers).\n- **Flowering & Milk Stage (Day 56–95):** **Critical stage** — maintain **3–5 cm** standing water; never allow soil to crack.\n- **Pre-Harvest (Last 10–15 days):** **Drain completely** for uniform ripening and easy harvesting.\n\n🚿 **Alternative Methods:**\n- **SRI (System of Rice Intensification):** Keep soil moist (not flooded) during vegetative growth; saves up to 35–40% water.\n- **Drip Irrigation (Aerobic / Upland Rice):** Best in water-scarce regions; pairs well with weekly **fertigation** (40–50% water savings), though initial setup cost is higher.${note}`;
+  }
+
+  // Rice diseases
+  if (/rice|paddy/i.test(q) && /disease|blast|blight|rot|spot|fungus|pest|hopper|borer/i.test(q)) {
+    return `🌾 **Rice Disease & Pest Management:**\n\n🔬 **Blast Disease:**\n- Spray **Tricyclazole 75% WP @ 0.6 g/L** or **Tebuconazole 50% + Trifloxystrobin 25% WG @ 0.4 g/L** at tillering, booting, and heading if spots appear.\n- Use resistant varieties and avoid excess nitrogen.\n\n🦠 **Bacterial Leaf Blight:**\n- Spray **Copper oxychloride 50% WP @ 3 g/L** or **Streptocycline @ 100 ppm**; drain stagnant water and avoid excess urea.\n\n🌿 **Sheath Blight:**\n- **Validamycin 3% L @ 2 ml/L** or **Hexaconazole 5% EC @ 2 ml/L** directed near the water line.\n\n🐛 **Stem Borer / Brown Plant Hopper:**\n- Scout weekly; use **Neem oil (5 ml/L)** preventively and avoid spraying broad-spectrum insecticides early so natural predators survive.\n\n✅ **Prevention:** Balanced NPK, **20×15 cm** spacing, seed treatment with **Carbendazim (2 g/kg)** or *Pseudomonas fluorescens*.${note}`;
+  }
+
+  // Rice fertilizer
+  if (/rice|paddy/i.test(q) && /fertilizer|fertiliser|npk|urea|dap|nutrient|yield/i.test(q)) {
+    return `🌾 **Rice Fertilizer Program (per hectare):**\n\n📊 **Recommended Dose:**\n- **Nitrogen (N):** 120 kg  |  **Phosphorus (P₂O₅):** 60 kg  |  **Potassium (K₂O):** 40 kg  |  **Zinc Sulphate:** 25 kg (if deficient)\n\n⏰ **Split Schedule:**\n1. **Basal (Transplanting):** Full P & K + 50% N (≈ 130 kg DAP + 67 kg MOP + 50 kg Urea) + 2–4 t/acre FYM.\n2. **1st Top Dress (20–25 DAT):** 25% N (≈ 60 kg Urea).\n3. **2nd Top Dress (Panicle initiation, ~50–55 DAT):** 25% N (≈ 60 kg Urea).\n\n💡 Use a Leaf Color Chart (LCC) to avoid excess urea, and apply when soil is slightly drained with no heavy rain forecast for 24–48h.${note}`;
+  }
+
+  // Drip irrigation setup & cost
+  if (/drip/i.test(q) && /cost|price|acre|setup|budget|subsidy|install/i.test(q)) {
+    return `💧 **Drip Irrigation Setup Cost (Approximate, India — 5 Acres):**\n\n💰 **Typical Unsubsidized Cost:**\n- **Close-spaced / vegetables / cotton / sugarcane (5 acres):** ~**₹2.0 lakh – ₹3.5 lakh** (₹40,000 – ₹70,000/acre depending on lateral spacing).\n- **Wide-spaced / orchards (5 acres):** ~**₹1.0 lakh – ₹1.8 lakh** (₹20,000 – ₹36,000/acre).\n\n📦 **Main Components Included:**\n- Sand / disc / screen **filter unit** & venturi **fertigation injector**\n- PVC **mainline & sub-main** pipes + valves + pressure gauge\n- **16 mm inline drip laterals** & emitters/drippers\n\n🏛️ **Government Subsidy (PMKSY – Per Drop More Crop):**\n- **Small & marginal farmers:** up to **55% subsidy** (many states top up higher — up to 75–100% for eligible categories in states like Tamil Nadu/Andhra Pradesh/Maharashtra).\n- **Other farmers:** up to **45% subsidy**.\n\n✅ **Benefits:** 40–60% water savings, 15–30% higher yield, less weed growth, and precise fertilizer savings via fertigation.\n\n_Contact your District Horticulture/Agriculture Office with land records (Chitta/Adangal/Patta) and Aadhaar for exact local subsidy rates._${note}`;
+  }
+
+  // General irrigation / sprinkler / water
+  if (/irrigat|water|drip|sprinkler/i.test(q)) {
+    return `💧 **Smart Irrigation Selection Guide:**\n\n- **Drip Irrigation:** Best for **vegetables, cotton, tomato, chili, sugarcane, orchards** — saves **40–60% water**, ideal for fertigation, keeps leaves dry (lower fungal disease).\n- **Sprinkler Irrigation:** Best for **wheat, groundnut, onion, pulses, uneven/sandy soils** — irrigate early morning so foliage dries before evening.\n- **AWD / Shallow Flood:** Best for **transplanted lowland rice** — alternate wetting & drying saves **25–30% water** except during flowering.\n- **Furrow / Ridge Irrigation:** Practical for **potato, corn/maize, cotton** when drip is not installed; never over-flood ridges.\n\n⏰ **Best Timing:** Early morning (5–8 AM) or late evening to cut evaporation loss. Skip irrigation if rainfall ≥5 mm or rain chance ≥60% is expected within 48 hours.${note}`;
+  }
+
+  // Organic alternatives to pesticides
+  if (/organic/i.test(q) && /pesticide|pest|insect|spray|chemical|alternative|disease|control/i.test(q)) {
+    return `🌱 **Organic Alternatives to Chemical Pesticides:**\n\n1. **Neem Oil (1500 ppm) @ 5 ml/L + mild liquid soap:** Effective against aphids, whiteflies, thrips, mites, and early-stage borers (spray in evening).\n2. **NSKE 5% (Neem Seed Kernel Extract):** Strong antifeedant and egg-laying deterrent for caterpillars and bollworms.\n3. **Pongamia / Karanj Oil @ 10 ml/L:** Good for sucking pests.\n4. **Microbial Biopesticides:**\n   - **Bt (*Bacillus thuringiensis*) @ 1–2 g/L:** Targets leaf-eating caterpillars/borers.\n   - ***Beauveria bassiana* / *Metarhizium*:** Soil pests, beetles, and hoppers.\n   - ***Trichoderma viride*:** Seed/soil treatment against root rot and wilt.\n   - **NPV:** Specific control for *Helicoverpa* / *Spodoptera* larvae.\n5. **Beneficial Insects:** **Trichogramma** cards (50,000–60,000/acre) and **Chrysoperla** larvae.\n6. **Physical Traps:** **Yellow sticky traps** (whitefly/aphids), **blue sticky traps** (thrips), and **pheromone traps** (4–8/acre).\n7. **Traditional Sprays:** Diluted **butter milk / sour curd**, **garlic-chili extract**, or **Dashparni ark** as preventive repellents.${note}`;
+  }
+
+  // Wheat fertilizer (including clay soil guidance)
+  if (/wheat/i.test(q)) {
+    const clayNote = /clay/i.test(q)
+      ? '\n\n🧱 **Clay Soil Tip:** Clay holds water and potassium well, so **avoid waterlogging** after the CRI irrigation and split Urea carefully (top-dress on moist—not flooded—soil). Add **FYM / compost** and **gypsum (if alkaline)** to improve drainage and aeration.'
+      : '';
+    return `🌾 **Wheat Fertilizer & Management Guide (per hectare):**\n\n📊 **Recommended Dose:** **N:** 120–150 kg | **P₂O₅:** 60 kg | **K₂O:** 40 kg | **Sulphur:** 30 kg\n\n⏰ **Schedule:**\n- **At Sowing:** 260 kg DAP + 67 kg MOP + 30 kg Urea (or substitute part with SSP for Sulphur).\n- **CRI Stage (20–25 DAS):** 1st irrigation + **130 kg Urea**.\n- **Late Jointing (40–45 DAS):** 2nd irrigation + **130 kg Urea**.\n- **Micronutrients:** 25 kg Zinc Sulphate if soil is Zn-deficient.${clayNote}\n\n💡 Neem-coated urea improves nitrogen efficiency and reduces losses.${note}`;
+  }
+
+  // Soil health / pH / clay / sandy / loam / compost
+  if (/soil|ph|compost|vermicompost|manure|clay|sandy|loam/i.test(q)) {
+    return `🌍 **Soil Health & Management Guide:**\n\n- **Ideal pH for most crops:** **6.0 – 7.5**.\n  - Acidic soil (< 6.0): Apply **agricultural lime** as per soil test.\n  - Alkaline/sodic soil (> 8.0): Apply **gypsum** + green manure (*Dhaincha*/sunn hemp) and flush excess salts.\n- **Clay Soil:** Retains water longer — install drainage channels, avoid over-irrigation, add organic compost to loosen structure.\n- **Sandy Soil:** Drains fast — use **smaller, frequent irrigations**, organic **mulch**, and split fertilizer doses.\n- **Loam Soil:** Balanced moisture and nutrients — stick to scheduled split NPK + **2–4 t/acre FYM/vermicompost** before sowing.\n- **Always test soil every 2–3 years** for N, P, K, Zn, B, Fe, and organic carbon before buying bulk fertilizers.${note}`;
+  }
+
+  // Other supported crops (Cotton general, Corn/Maize, Sugarcane, Soybean, Tomato, Potato, Onion, Chili)
+  if (/cotton|corn|maize|sugarcane|soybean|tomato|potato|onion|chili|chilli/i.test(q)) {
+    const cropTips = {
+      cotton: 'Deep black/loam soil · Sow with 90×60 cm spacing · Drip irrigation saves water · Monitor bollworms/whitefly with pheromone & sticky traps · Stop N excess before boll opening.',
+      corn: 'Well-drained loam · Irrigation critical at **knee-high, tasseling & silking** · Split Urea at sowing, Day 25, Day 45 · Watch for **Fall Armyworm** in whorls (spray Neem/Emamectin).',
+      maize: 'Well-drained loam · Irrigation critical at **knee-high, tasseling & silking** · Split Urea at sowing, Day 25, Day 45 · Watch for **Fall Armyworm** in whorls (spray Neem/Emamectin).',
+      sugarcane: 'High water & nutrient crop · Drip fertigation boosts yield 20–30% · Earthing up at 90–120 days · Control early shoot borer with *Trichogramma* & light earthing up.',
+      soybean: 'Treat seeds with *Rhizobium* + PSB · Avoid waterlogging · Critical water stages: flowering & pod filling · Scout for girdle beetle and yellow mosaic.',
+      tomato: 'Staking + drip irrigation + mulch · Split NPK/calcium nitrate to prevent blossom-end rot · Scout for leaf curl (whitefly) and early/late blight.',
+      potato: 'Plant tubers on ridges in cool weather · **Earthing up** at Day 25–30 · Keep soil evenly moist (no cracks) · Watch for **late blight** in humid weather · Cut haulms 10–14 days before harvest.',
+      onion: 'Shallow roots — light frequent irrigation · Avoid overhead water late evening · Stop irrigation 12–15 days before harvest for better curing & storage life.',
+      chili: 'Well-drained loam · Prevent flower drop with micronutrient spray · Control **thrips & mites** (leaf curl) using blue sticky traps + neem/suitable miticide.',
+      chilli: 'Well-drained loam · Prevent flower drop with micronutrient spray · Control **thrips & mites** (leaf curl) using blue sticky traps + neem/suitable miticide.',
+    };
+    const matchKey = Object.keys(cropTips).find((k) => q.includes(k));
+    if (matchKey) {
+      return `🌱 **${matchKey.charAt(0).toUpperCase() + matchKey.slice(1)} Quick Advisory:**\n\n- ${cropTips[matchKey].replace(/ · /g, '\n- ')}\n\n💡 Open **Agri Intelligence** or **Agri Doctor** in your dashboard to see your **registered field's day-by-day step-by-step plan** from sowing to harvest.${note}`;
     }
   }
 
-  if (/wheat/i.test(q) && /fertilizer/i.test(q)) {
-    return `🌾 Wheat Fertilizer Schedule (Scientific Approach):\n\n📊 **Recommended Dose (per hectare):**\n- N: 120-150 kg\n- P₂O₅: 60 kg\n- K₂O: 40 kg\n- Sulphur: 30 kg (important!)\n\n⏰ **Application Stages:**\n\n🌱 **At Sowing:**\n- 260 kg DAP (provides all P + 46 kg N)\n- 67 kg MOP (provides all K)\n- 30 kg Urea (provides 14 kg N)\n- 150 kg Single Super Phosphate (if S deficient)\n\n🌿 **CRI Stage (20-25 days):**\n- 130 kg Urea with 1st irrigation\n\n🌾 **Late Jointing (40-45 days):**\n- 130 kg Urea with 2nd irrigation\n\n🎯 **Micronutrients:**\n- Zinc: 25 kg ZnSO₄ (in Zn-deficient soils)\n- Iron: Foliar spray if chlorosis appears\n\n💡 **Modern Approach:**\n- Use Neem-coated urea for better efficiency\n- Consider nano-fertilizers for 30% savings`;
+  // General pest / disease IPM
+  if (/pest|disease|insect|bollworm|borer|hopper|aphid|whitefly|thrips|blast|blight|wilt|rot|rust|mildew|pesticide|fungicide/i.test(q)) {
+    return `🐛 **Integrated Pest Management (IPM) — Best Practices:**\n\n👁️ **1. Monitoring:** Install **4–8 pheromone traps/acre**, **15–20 yellow/blue sticky traps/acre**, and scout fields twice weekly.\n\n🌿 **2. Prevention:** Crop rotation, resistant varieties, proper spacing, balanced NPK (avoid excess nitrogen), and field sanitation.\n\n🧪 **3. Biological & Organic:**\n- **Trichogramma cards:** 50,000/acre\n- **Neem oil (1500 ppm):** 5 ml/L or **NSKE 5%**\n- **Bt / NPV / *Beauveria bassiana*** based on target pest\n\n⚗️ **4. Chemical (last resort only above ETL):** Rotate chemical mode-of-action groups, follow exact label dosage & Pre-Harvest Interval (PHI), and wear PPE.${note}`;
   }
 
-  if (/pest|disease/i.test(q)) {
-    return `🐛 Integrated Pest Management (IPM) - Current Best Practices:\n\n👁️ **Monitoring:**\n- Install 8 pheromone traps/acre\n- Yellow sticky traps @ 15-20/acre\n- Scout fields 2x weekly\n- Use pest forecast apps\n\n🌿 **Preventive Measures:**\n- Crop rotation (cereal-legume-cereal)\n- Resistant varieties (check latest releases)\n- Optimum plant spacing\n- Balanced nutrition (avoid excess N)\n- Border crops (marigold for nematodes)\n\n🧪 **Biological Control:**\n- Trichogramma cards: 50,000/acre @ 7-day intervals\n- Chrysoperla: 10,000 larvae/acre\n- NPV (Nuclear Polyhedrosis Virus): 250 LE/acre\n- Beauveria bassiana: 2-2.5 kg/acre for soil pests\n\n🌱 **Organic Options:**\n- Neem oil 1500 ppm @ 5ml/L\n- Pongamia oil @ 10ml/L for sucking pests\n- NSKE (Neem Seed Kernel Extract) 5%\n\n⚗️ **Chemical Control (Last Resort):**\n- Rotate mechanism of action groups\n- Use recommended doses only\n- Follow PHI (Pre-Harvest Interval)\n- Use recommended safety equipment`;
+  // Greeting / Help
+  if (/^(hi|hello|hey|help)\b/i.test(q.trim())) {
+    return `🌾 **Hello! Welcome to AgriSmart AI.**\n\nAsk me specific questions like:\n- "Which irrigation is best for rice?"\n- "How to control pink bollworm in cotton?"\n- "Drip irrigation setup cost for 5 acres?"\n- "Best fertilizer for wheat in clay soil?"\n- "Organic alternatives to chemical pesticides?"\n- "Best fertilizer schedule for potato / tomato / onion?"${note}`;
   }
 
   // Default comprehensive response
-  return `🌾 AgriSmart AI - Agricultural Advisor\n\nI can help with:\n\n✅ **Crop Management:** Rice, Wheat, Cotton, Maize, Pulses, Vegetables\n✅ **Soil Health:** Testing, amendments, pH management\n✅ **Nutrition:** NPK, micronutrients, organic fertilizers\n✅ **Pest & Disease:** IPM, biological control, chemical options\n✅ **Water Management:** Drip, sprinkler, scheduling\n✅ **Modern Technology:** Drones, sensors, precision farming\n\n💡 **Ask specific questions like:**\n- "Best fertilizer for wheat in clay soil?"\n- "How to control pink bollworm in cotton?"\n- "Drip irrigation setup cost for 5 acres?"\n- "Organic alternatives to chemical pesticides?"\n\n📱 For AI-powered web search with latest research, configure the API key in server/.env`;
+  return `🌾 AgriSmart AI - Agricultural Advisor\n\nI can help with:\n\n✅ **Crop Management:** Rice, Wheat, Cotton, Maize, Sugarcane, Soybean, Tomato, Potato, Onion, Chili\n✅ **Soil Health:** Testing, amendments, pH management (clay/sandy/loam)\n✅ **Nutrition:** NPK, micronutrients, organic fertilizers\n✅ **Pest & Disease:** Pink bollworm, blast, blight, IPM, biological & organic control\n✅ **Water Management:** AWD for rice, drip setup cost & subsidy, sprinkler scheduling\n\n💡 **Try asking:**\n- "Which irrigation is best for rice?"\n- "How to control pink bollworm in cotton?"\n- "Drip irrigation setup cost for 5 acres?"\n- "Best fertilizer for wheat in clay soil?"\n- "Organic alternatives to chemical pesticides?"${note}`;
 }
 
 app.post('/api/send-support-email', async (req, res) => {
