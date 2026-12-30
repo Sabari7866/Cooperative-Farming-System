@@ -45,7 +45,7 @@ connectDB().then(() => {
 const API_KEY = process.env.GOOGLE_API_KEY;
 const MODEL = process.env.GOOGLE_MODEL_ID || 'gemini-pro';
 const GROQ_API_KEY = process.env.GROQ_API_KEY;
-const GROQ_MODEL = process.env.GROQ_MODEL_ID || 'llama-3.3-70b-versatile';
+const GROQ_MODEL = process.env.GROQ_MODEL_ID || 'openai/gpt-oss-120b';
 
 if (!GROQ_API_KEY && !API_KEY) {
   console.warn('No GROQ_API_KEY or GOOGLE_API_KEY configured; /api/ai will use local knowledge base.');
