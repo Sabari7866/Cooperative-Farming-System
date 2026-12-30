@@ -389,7 +389,7 @@ const AICropAdvisor = ({ embeddedMode = false }: AICropAdvisorProps) => {
     <div
       className={
         embeddedMode
-          ? 'flex w-full h-full overflow-hidden bg-slate-50'
+          ? 'flex w-full min-h-full bg-slate-50'
           : 'flex h-screen w-screen overflow-hidden bg-slate-50'
       }
     >
@@ -495,7 +495,7 @@ const AICropAdvisor = ({ embeddedMode = false }: AICropAdvisorProps) => {
       {/* Main Content Area */}
       <main
         className={
-          embeddedMode ? 'flex-1 relative' : 'flex-1 overflow-y-auto custom-scrollbar relative'
+          embeddedMode ? 'flex-1 min-w-0 relative' : 'flex-1 overflow-y-auto custom-scrollbar relative'
         }
       >
         {/* Header */}
