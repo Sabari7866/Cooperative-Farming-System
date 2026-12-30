@@ -44,9 +44,11 @@ connectDB().then(() => {
 
 const API_KEY = process.env.GOOGLE_API_KEY;
 const MODEL = process.env.GOOGLE_MODEL_ID || 'gemini-pro';
+const GROQ_API_KEY = process.env.GROQ_API_KEY;
+const GROQ_MODEL = process.env.GROQ_MODEL_ID || 'llama-3.3-70b-versatile';
 
-if (!API_KEY) {
-  console.error('Missing GOOGLE_API_KEY in server/.env.');
+if (!GROQ_API_KEY && !API_KEY) {
+  console.warn('No GROQ_API_KEY or GOOGLE_API_KEY configured; /api/ai will use local knowledge base.');
 }
 
 // Configure nodemailer
@@ -1059,8 +1061,63 @@ Respond in ${(locale === 'ta' ? 'Tamil' : locale === 'hi' ? 'Hindi' : 'English')
 
     const enhancedPrompt = `${systemInstruction}\n\nQuestion: ${finalPrompt}\n\nProvide a detailed, practical answer with specific recommendations.`;
 
-    // Try Gemini API first with web search grounding
-    if (API_KEY && API_KEY !== 'AIza...your_google_api_key_here') {
+    // Try Groq API first when GROQ_API_KEY (gsk_...) is configured
+    const activeGroqKey =
+      GROQ_API_KEY || (API_KEY && API_KEY.startsWith('gsk_') ? API_KEY : '');
+    if (activeGroqKey) {
+      try {
+        const history = Array.isArray(messages)
+          ? messages
+              .filter(
+                (m) =>
+                  m &&
+                  (m.role === 'user' || m.role === 'assistant') &&
+                  typeof (m.content || m.text) === 'string' &&
+                  (m.content || m.text).trim() !== ''
+              )
+              .slice(-6)
+              .map((m) => ({
+                role: m.role,
+                content: String(m.content || m.text),
+              }))
+          : [];
+        if (history.length > 0 && history[history.length - 1].role === 'user' && history[history.length - 1].content.trim() === finalPrompt.trim()) {
+          history.pop();
+        }
+
+        const groqRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${activeGroqKey}`,
+          },
+          body: JSON.stringify({
+            model: GROQ_MODEL,
+            messages: [
+              { role: 'system', content: systemInstruction },
+              ...history,
+              { role: 'user', content: finalPrompt },
+            ],
+            temperature: 0.7,
+            max_tokens: 1024,
+          }),
+        });
+
+        const groqJson = await groqRes.json();
+        const groqReply = groqJson?.choices?.[0]?.message?.content;
+        if (groqRes.ok && groqReply && groqReply.trim() !== '') {
+          return res.json({ reply: groqReply.trim(), source: 'groq-ai', model: GROQ_MODEL });
+        }
+        if (groqJson?.error) {
+          console.error('Groq API Error:', groqJson.error);
+        }
+      } catch (groqErr) {
+        console.error('Groq API request failed, trying fallback:', groqErr.message);
+      }
+    }
+
+    // Try Gemini API next with web search grounding
+    if (API_KEY && !API_KEY.startsWith('gsk_') && API_KEY !== 'AIza...your_google_api_key_here') {
       try {
         const modelId = (MODEL && MODEL !== 'gemini-pro') ? MODEL : 'gemini-2.5-flash';
         const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${API_KEY}`;
