@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { MessageCircle, X, Send } from 'lucide-react';
 import { useI18n } from '../utils/i18n';
+import ChatMarkdown from './ChatMarkdown';
 
 type Message = {
   role: 'user' | 'assistant';
@@ -126,7 +127,7 @@ export default function FloatingChatbot() {
 
       {/* Chat Window */}
       {isOpen && (
-        <div className="fixed bottom-6 right-6 z-[9999] w-96 h-[500px] bg-white dark:bg-gray-800 rounded-2xl shadow-2xl flex flex-col overflow-hidden border border-gray-200 dark:border-gray-700 animate-slideUp">
+        <div className="fixed bottom-6 right-6 z-[9999] w-[440px] max-w-[calc(100vw-2rem)] h-[580px] max-h-[calc(100vh-3rem)] bg-white dark:bg-gray-800 rounded-2xl shadow-2xl flex flex-col overflow-hidden border border-gray-200 dark:border-gray-700 animate-slideUp">
           {/* Header */}
           <div className="bg-gradient-to-r from-green-500 to-green-600 text-white p-4 flex items-center justify-between">
             <div className="flex items-center space-x-3">
@@ -159,12 +160,16 @@ export default function FloatingChatbot() {
                 className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}
               >
                 <div
-                  className={`max-w-[80%] rounded-2xl px-4 py-2 ${m.role === 'user'
-                    ? 'bg-green-500 text-white rounded-br-none'
-                    : 'bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200 border border-gray-200 dark:border-gray-700 rounded-bl-none'
+                  className={`rounded-2xl px-4 py-2.5 ${m.role === 'user'
+                    ? 'max-w-[82%] bg-green-500 text-white rounded-br-none'
+                    : 'max-w-[94%] bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200 border border-gray-200 dark:border-gray-700 rounded-bl-none shadow-sm'
                     }`}
                 >
-                  <p className="text-sm whitespace-pre-wrap break-words">{m.text}</p>
+                  {m.role === 'assistant' ? (
+                    <ChatMarkdown text={m.text} />
+                  ) : (
+                    <p className="text-sm whitespace-pre-wrap break-words">{m.text}</p>
+                  )}
                 </div>
               </div>
             ))}

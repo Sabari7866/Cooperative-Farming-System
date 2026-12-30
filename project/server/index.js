@@ -1067,7 +1067,11 @@ You must answer ANY question related to agriculture and farming, including:
 - Farm machinery, tractors, sprayers, drones, IoT sensors & AgriSmart dashboard features
 - Agri-economics, market prices, MSP, storage/cold-chain, exports, loans, crop insurance & government schemes (e.g., PM-KISAN, PMFBY, PMKSY, KCC)
 
-Give clear, structured, actionable answers with specific quantities, timing, and practical tips.
+Give clear, concise, complete, actionable answers with specific quantities, timing, and practical tips.
+Formatting and accuracy rules:
+- Use clean Markdown with short headings, bullet points, and compact tables (at most 4 columns so they read cleanly in a chat window).
+- Always finish every table, calculation, and total cleanly — never leave a response incomplete.
+- Double-check all arithmetic, unit conversions, pipe sizes, and Indian market costs (e.g., 1 acre = 4,047 m², 5 acres ≈ 2.02 ha; typical unsubsidized drip cost in India is roughly ₹40,000–₹70,000/acre for vegetables/cotton and ₹20,000–₹35,000/acre for wide-spaced orchards, with PMKSY subsidy up to 45–55% or higher in some states).
 Reply in ${responseLang}.
 Only if a question is completely unrelated to agriculture, rural/farm life, or AgriSmart (for example: movies, video games, celebrity gossip, unrelated coding homework), politely reply in one short sentence saying you specialize in agriculture and invite them to ask a farming question.`;
 
@@ -1110,8 +1114,8 @@ Only if a question is completely unrelated to agriculture, rural/farm life, or A
               ...history,
               { role: 'user', content: finalPrompt },
             ],
-            temperature: 0.7,
-            max_tokens: 1024,
+            temperature: 0.5,
+            max_tokens: 3072,
           }),
         });
 
@@ -1142,7 +1146,7 @@ Only if a question is completely unrelated to agriculture, rural/farm life, or A
             temperature: 0.7,
             topK: 40,
             topP: 0.95,
-            maxOutputTokens: 1024,
+            maxOutputTokens: 2048,
           },
           tools: [{ google_search: {} }]
         };

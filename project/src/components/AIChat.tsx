@@ -1,6 +1,7 @@
 import React from 'react';
 import { useI18n } from '../utils/i18n';
 import Icon from './Icon';
+import ChatMarkdown from './ChatMarkdown';
 
 type AIChatProps = {
   initialContext?: string;
@@ -261,11 +262,11 @@ export default function AIChat({ initialContext = '', onClose }: AIChatProps) {
             className={`flex flex-col mb-3 ${m.role === 'assistant' ? 'items-start' : 'items-end'}`}
           >
             <span className={`text-[10px] text-gray-400 mb-1 px-1`}>{m.role === 'assistant' ? 'AI Assistant' : 'You'}</span>
-            <div className={`p-3 rounded-2xl max-w-[90%] text-sm leading-relaxed shadow-sm ${m.role === 'assistant'
+            <div className={`p-3 rounded-2xl max-w-[94%] text-sm leading-relaxed shadow-sm ${m.role === 'assistant'
               ? 'bg-white text-gray-700 border border-gray-200 rounded-tl-none'
               : 'bg-green-600 text-white rounded-tr-none'
               }`}>
-              {m.text}
+              {m.role === 'assistant' ? <ChatMarkdown text={m.text} /> : m.text}
             </div>
           </div>
         ))}
