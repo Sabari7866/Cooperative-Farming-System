@@ -1046,18 +1046,30 @@ app.post('/api/ai', async (req, res) => {
       finalPrompt = `${context} \n${req.body.input || ''}`;
     }
 
-    if (!isAgricultureOrDashboardRelated(finalPrompt)) {
-      return res.json({ reply: "I can only answer agriculture related questions." });
-    }
+    // Let the LLM handle scope intelligently across ALL languages and ALL agri topics
+    // (don't block valid crop/symptom/livestock/scheme/Tamil/Hindi questions with a keyword list).
+    const responseLang =
+      locale === 'ta'
+        ? 'Tamil (or match the user message language if written in English/Tanglish)'
+        : locale === 'hi'
+          ? 'Hindi (or match the user message language if written in English/Hinglish)'
+          : 'the same language as the user question (English, Tamil, Hindi, etc.)';
 
-    // Enhanced system instruction for agricultural expertise
-    const systemInstruction = `You are AgriSmart AI, an expert agricultural advisor with access to the latest farming information. 
-Provide specific, actionable advice for farmers. Include:
-- Specific measurements and quantities
-- Timing and schedules
-- Best practices and warnings
-- Modern techniques and research-backed methods
-Respond in ${(locale === 'ta' ? 'Tamil' : locale === 'hi' ? 'Hindi' : 'English')}.`;
+    const systemInstruction = `You are AgriSmart AI, an expert, practical agricultural advisor.
+You must answer ANY question related to agriculture and farming, including:
+- All crops (cereals, pulses, oilseeds, vegetables, fruits, spices, flowers, plantation & cash crops, hydroponics, greenhouse/polyhouse farming)
+- Soil health, pH, EC, testing, composting, vermicompost, NPK, micronutrients, organic farming
+- Irrigation (drip, sprinkler, AWD, canal, borewell, scheduling, costs, subsidies)
+- Pests, plant diseases, deficiency symptoms, weeds, IPM, biological/organic & chemical control (with exact dosages, timing, safety & pre-harvest intervals)
+- Seeds, varieties, spacing, pruning, grafting, nursery, transplanting, harvesting, curing, storage & post-harvest handling
+- Weather, climate resilience, drought/flood/heat/frost management
+- Livestock, dairy, cattle, goats, sheep, poultry, beekeeping, sericulture & aquaculture/fish farming
+- Farm machinery, tractors, sprayers, drones, IoT sensors & AgriSmart dashboard features
+- Agri-economics, market prices, MSP, storage/cold-chain, exports, loans, crop insurance & government schemes (e.g., PM-KISAN, PMFBY, PMKSY, KCC)
+
+Give clear, structured, actionable answers with specific quantities, timing, and practical tips.
+Reply in ${responseLang}.
+Only if a question is completely unrelated to agriculture, rural/farm life, or AgriSmart (for example: movies, video games, celebrity gossip, unrelated coding homework), politely reply in one short sentence saying you specialize in agriculture and invite them to ask a farming question.`;
 
     const enhancedPrompt = `${systemInstruction}\n\nQuestion: ${finalPrompt}\n\nProvide a detailed, practical answer with specific recommendations.`;
 
@@ -1171,11 +1183,17 @@ Respond in ${(locale === 'ta' ? 'Tamil' : locale === 'hi' ? 'Hindi' : 'English')
     }
 
     // Fallback: Enhanced local knowledge base
+    if (!isAgricultureOrDashboardRelated(finalPrompt) && !/[\u0B80-\u0BFF\u0900-\u097F]/.test(finalPrompt)) {
+      return res.json({
+        reply: 'I specialize in agriculture and farming questions. Please ask anything about crops, soil, irrigation, pests, livestock, weather, or farm schemes!',
+        source: 'local-knowledge-base',
+      });
+    }
     const fallbackReply = getEnhancedLocalResponse(finalPrompt, locale);
     res.json({
       reply: fallbackReply,
       source: 'local-knowledge-base',
-      note: 'Configure GOOGLE_API_KEY in server/.env for AI-powered web search'
+      note: 'Configure GROQ_API_KEY or GOOGLE_API_KEY for full live AI answers'
     });
 
   } catch (err) {
